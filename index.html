@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kerala Chat</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;background:#fff;color:#16241c;max-width:600px;margin:auto}
+[hidden]{display:none!important}
+button{font:inherit;border:0;border-radius:18px;padding:7px 13px;background:#e4efe8;color:#10351f;cursor:pointer}
+input{font:inherit;border:1px solid #cbd8cf;border-radius:20px;padding:9px 14px;min-width:0;flex:1}
+header{background:#14912f;color:#fff;padding:12px;font-weight:700;display:flex;justify-content:space-between;padding-top:calc(12px + env(safe-area-inset-top))}
+#login{margin:auto;display:flex;flex-direction:column;gap:12px;width:80%}
+#login input{flex:none}
+.go{background:#14912f;color:#fff}
+#app{flex:1;min-height:0;display:flex;flex-direction:column}
+#stage{margin:8px;padding:11px;border-radius:14px;background:#0d3b52;color:#fff}
+#speakers,.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#ffffff22;border-radius:15px;padding:5px 10px;font-size:14px}
+.talk{outline:2px solid #5dff8b}
+#chat{flex:1;overflow-y:auto;padding:10px}
+.m{margin-bottom:12px;overflow-wrap:anywhere}
+.m b{font-size:14px}.m small{color:#849187;margin-left:6px}
+.m img{width:90px;height:90px;display:block}
+.m audio{display:block;margin-top:4px;max-width:100%;height:40px}
+footer{border-top:1px solid #dde7e0;padding:8px;display:flex;gap:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#picker{height:190px;overflow-y:auto;padding:8px;border-top:1px solid #dde7e0}
+#picker button{background:none;font-size:25px;padding:5px}
+#picker img{width:42px;height:42px}
+</style>
+</head>
+<body>
+<header><span>🌿 Kerala Chat</span><span id="online"></span></header>
+<form id="login">
+  <input id="name" maxlength="18" placeholder="നിങ്ങളുടെ പേര്" required>
+  <button class="go">ചാറ്റിൽ കയറുക</button>
+</form>
+<div id="app" hidden>
+  <section id="stage">
+    <b>🎙️ Live Stage <span id="count"></span></b>
+    <div id="speakers"></div>
+    <div class="row">
+      <button id="join">Stage-ൽ കയറുക</button>
+      <button id="mute" hidden>🎤 Mute</button>
+      <button id="hand">✋ കൈ ഉയർത്തുക</button>
+      <button id="sound">🔊</button>
+    </div>
+  </section>
+  <main id="chat"></main>
+  <div id="picker" hidden></div>
+  <footer id="write">
+    <button id="emo" aria-label="Emoji">😀</button>
+    <input id="text" maxlength="500" placeholder="മെസ്സേജ് ടൈപ്പ് ചെയ്യൂ">
+    <button id="rec" aria-label="Voice message">🎤</button>
+    <button id="send" class="go" aria-label="Send">➤</button>
+  </footer>
+  <footer id="recbar" hidden>
+    <button id="cancel">🗑️ ഒഴിവാക്കുക</button>
+    <span id="timer" style="flex:1;align-self:center;text-align:center"></span>
+    <button id="sendrec" class="go">അയക്കുക ➤</button>
+  </footer>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const socket = io({ autoConnect: false });
+let me, myName, ice, users = [], mic, quiet = false;
+const out = {}, inc = {}; // out: എന്റെ ശബ്ദം പോകുന്നത്, inc: എനിക്ക് വരുന്നത്
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const self = () => users.find(u => u.id === me) || {};
+const gif = c => `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif`;
+
+$('login').onsubmit = e => { e.preventDefault(); myName = $('name').value.trim(); if (myName) socket.connect(); };
+socket.on('connect', () => socket.emit('join', myName, r => {
+  me = r.id; ice = r.ice;
+  $('login').hidden = true; $('app').hidden = false;
+  $('chat').textContent = ''; r.history.forEach(show);
+}));
+socket.on('disconnect', () => { Object.keys(out).forEach(k => drop(out, k)); Object.keys(inc).forEach(k => drop(inc, k)); stopMic(); });
+
+// ---- ചാറ്റ് ----
+function show(m) {
+  const chat = $('chat'), near = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 150;
+  const box = el('div', '', 'm'), n = el('b', m.name);
+  let h = 0; for (const c of m.name) h = (h * 31 + c.codePointAt(0)) % 360;
+  n.style.color = `hsl(${h} 70% 38%)`;
+  box.append(n, el('small', new Date(m.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+  if (m.type === 'text') box.append(el('div', m.text));
+  if (m.type === 'anim') { const i = el('img'); i.src = gif(m.code); i.alt = 'emoji'; box.append(i); }
+  if (m.type === 'voice') { const a = el('audio'); a.controls = true; a.src = URL.createObjectURL(new Blob([m.audio], { type: m.mime })); box.append(a); }
+  chat.append(box);
+  if (near || m.name === myName) chat.scrollTop = chat.scrollHeight;
+}
+socket.on('msg', show);
+function sendText() {
+  const text = $('text').value.trim();
+  if (text) socket.emit('msg', { type: 'text', text });
+  $('text').value = ''; $('picker').hidden = true;
+}
+$('send').onclick = sendText;
+$('text').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) sendText(); };
+
+// ---- ഇമോജി ----
+const head = t => { const d = el('div', t); d.style.fontWeight = 700; $('picker').append(d); };
+head('Animated (തൊട്ടാൽ അയക്കും)');
+'1f600 1f602 1f923 1f60d 1f970 1f618 1f60e 1f622 1f62d 1f621 1f631 1f634 1f914 1f973 2764_fe0f 1f525 1f389 1f44d 1f44f 1f64f'.split(' ').forEach(c => {
+  const b = el('button'), i = el('img'); i.src = gif(c); i.alt = c; i.loading = 'lazy'; b.append(i);
+  b.onclick = () => { socket.emit('msg', { type: 'anim', code: c }); $('picker').hidden = true; };
+  $('picker').append(b);
+});
+head('സാധാ ഇമോജി');
+'😀 😃 😄 😁 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😜 🤪 🤗 🤭 🤫 🤔 😐 😏 🙄 😬 😌 😴 🤒 🤯 🥳 😎 😕 😮 😳 🥺 😢 😭 😱 😤 😡 👍 👎 👏 🙌 🙏 🤝 👋 ✌️ 🤞 💪 ❤️ 🧡 💚 💙 💜 💔 🔥 ✨ 🎉 🎂 🌹 🌴 ☕ 🍛 ⚽ 🏏 🎵 💯'.split(' ').forEach(x => {
+  const b = el('button', x); b.onclick = () => $('text').value += x; $('picker').append(b);
+});
+$('emo').onclick = () => $('picker').hidden = !$('picker').hidden;
+
+// ---- വോയിസ് മെസ്സേജ് ----
+let rec, tick;
+$('rec').onclick = async () => {
+  if (rec) return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { return alert('മൈക്ക് പെർമിഷൻ Allow ചെയ്യൂ'); }
+  const parts = [], r = rec = new MediaRecorder(stream); let sec = 0;
+  r.ondataavailable = e => parts.push(e.data);
+  r.onstop = () => {
+    clearInterval(tick); stream.getTracks().forEach(t => t.stop());
+    $('recbar').hidden = true; $('write').hidden = false; rec = null;
+    const blob = new Blob(parts, { type: r.mimeType });
+    if (r.send && blob.size < 2.8e6) socket.emit('msg', { type: 'voice', mime: blob.type, audio: blob });
+  };
+  r.start(); $('write').hidden = true; $('recbar').hidden = false; $('picker').hidden = true;
+  $('timer').textContent = '🔴 0s';
+  tick = setInterval(() => { $('timer').textContent = `🔴 ${++sec}s`; if (sec >= 60) finish(true); }, 1000);
+};
+function finish(send) { if (rec && rec.state !== 'inactive') { rec.send = send; rec.stop(); } }
+$('sendrec').onclick = () => finish(true);
+$('cancel').onclick = () => finish(false);
+
+// ---- ലൈവ് സ്റ്റേജ് (WebRTC) ----
+function drop(map, id) { if (!map[id]) return; map[id].close(); if (map[id].audio) map[id].audio.remove(); delete map[id]; }
+function peer(map, id, dir) {
+  drop(map, id);
+  const pc = map[id] = new RTCPeerConnection({ iceServers: ice });
+  pc.onicecandidate = e => e.candidate && socket.emit('signal', { to: id, dir, ice: e.candidate });
+  return pc;
+}
+async function call(id) {
+  if (!mic || id === me) return;
+  const pc = peer(out, id, 'in');
+  mic.getTracks().forEach(t => pc.addTrack(t, mic));
+  await pc.setLocalDescription(await pc.createOffer());
+  socket.emit('signal', { to: id, dir: 'in', sdp: pc.localDescription });
+}
+socket.on('joined', call);
+socket.on('signal', async d => {
+  // d.dir: സ്വീകരിക്കുന്ന ആളുടെ വശത്ത് ഏത് ലിസ്റ്റ്
+  const map = d.dir === 'in' ? inc : out;
+  if (d.sdp && d.sdp.type === 'offer') {
+    const pc = peer(inc, d.from, 'out');
+    pc.ontrack = e => {
+      const a = pc.audio = el('audio'); a.autoplay = true; a.muted = quiet; a.srcObject = e.streams[0];
+      document.body.append(a); a.play().catch(() => {});
+    };
+    await pc.setRemoteDescription(d.sdp);
+    await pc.setLocalDescription(await pc.createAnswer());
+    socket.emit('signal', { to: d.from, dir: 'out', sdp: pc.localDescription });
+  } else if (map[d.from]) {
+    if (d.sdp) await map[d.from].setRemoteDescription(d.sdp);
+    else await map[d.from].addIceCandidate(d.ice).catch(() => {});
+  }
+});
+function state(change, done) { const u = self(); socket.emit('state', { stage: u.stage, muted: u.muted, hand: u.hand, ...change }, done); }
+function stopMic() { if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; Object.keys(out).forEach(k => drop(out, k)); }
+let busy = false;
+$('join').onclick = async () => {
+  if (mic) { stopMic(); return state({ stage: false, muted: false }); }
+  if (busy) return; busy = true;
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { busy = false; return alert('മൈക്ക് പെർമിഷൻ Allow ചെയ്യൂ'); }
+  state({ stage: true, muted: false, hand: false }, ok => {
+    busy = false;
+    if (!ok) { stopMic(); return alert('Stage നിറഞ്ഞു (8 പേർ)'); }
+    users.forEach(u => call(u.id));
+  });
+};
+$('mute').onclick = () => { if (!mic) return; const m = !self().muted; mic.getAudioTracks()[0].enabled = !m; state({ muted: m }); };
+$('hand').onclick = () => state({ hand: !self().hand });
+$('sound').onclick = () => { quiet = !quiet; $('sound').textContent = quiet ? '🔇' : '🔊'; Object.values(inc).forEach(p => p.audio && (p.audio.muted = quiet)); };
+
+socket.on('users', list => {
+  users = list;
+  Object.keys(inc).forEach(id => { if (!list.some(u => u.id === id && u.stage)) drop(inc, id); });
+  Object.keys(out).forEach(id => { if (!list.some(u => u.id === id)) drop(out, id); });
+  const on = list.filter(u => u.stage);
+  $('online').textContent = `👥 ${list.length}`;
+  $('count').textContent = `${on.length}/8`;
+  $('speakers').textContent = on.length ? '' : 'Stage-ൽ ആരുമില്ല';
+  on.forEach(u => $('speakers').append(el('span', `${u.muted ? '🔇' : '🎤'} ${u.name}`, 'chip' + (u.muted ? '' : ' talk'))));
+  list.filter(u => u.hand && !u.stage).forEach(u => $('speakers').append(el('span', `✋ ${u.name}`, 'chip')));
+  $('join').textContent = self().stage ? 'Stage വിടുക' : 'Stage-ൽ കയറുക';
+  $('mute').hidden = !self().stage;
+  $('mute').textContent = self().muted ? '🔇 Unmute' : '🎤 Mute';
+  $('hand').hidden = !!self().stage;
+});
+</script>
+</body>
+</html>
