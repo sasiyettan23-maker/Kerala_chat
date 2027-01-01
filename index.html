@@ -28,29 +28,74 @@ footer{border-top:1px solid #dde7e0;padding:8px;display:flex;gap:6px;padding-bot
 #picker{height:190px;overflow-y:auto;padding:8px;border-top:1px solid #dde7e0}
 #picker button{background:none;font-size:25px;padding:5px}
 #picker img{width:42px;height:42px}
+header{align-items:center}header button{background:#ffffff22;color:#fff;margin-left:4px}
+#deco{text-align:center;white-space:nowrap;overflow:hidden;font-size:18px}
+.m{display:flex;gap:8px}.av{font-size:26px}.body{flex:1;min-width:0}
+.m .act{background:none;float:right;padding:0 6px;opacity:.5}
+.q{font-size:12px;border-left:3px solid #14912f;padding-left:6px;opacity:.7}
+.m img.photo{width:auto;height:auto;max-width:100%;max-height:220px;border-radius:10px}
+#panel{max-height:45vh;overflow:auto;padding:10px;border-bottom:2px solid #14912f;display:flex;flex-direction:column;gap:8px}
+#panel label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#note{font-size:13px;padding:4px 10px;background:#fff3c4;color:#333}
+#nav{display:flex;justify-content:space-around;background:#14912f;padding:5px 5px calc(5px + env(safe-area-inset-bottom))}
+#nav button{background:none;font-size:20px}
+footer{padding-bottom:8px}
+#stage.min #speakers,#stage.min .row{display:none}
+body.dark{background:#101713;color:#e6eee8}body.dark input,body.dark select{background:#1b261f;color:#e6eee8}
+#login{margin:0;width:100%;flex:1;justify-content:center;align-items:center;text-align:center;padding:28px;color:#fff;background:linear-gradient(160deg,#1fae45,#0b5d1e 60%,#06361a)}
+#login h1{font-size:38px}#login p{line-height:1.8}
+#login input{width:100%;max-width:320px;text-align:center;background:#fff;color:#16241c;border:0}
+#login .go{width:100%;max-width:320px;background:#b9f27c;color:#06361a;font-weight:700;padding:12px}
+body:has(#app[hidden]) header{display:none}
+#panel{position:fixed;inset:0;max-width:600px;margin:auto;max-height:none;background:#fff;z-index:5;border:0;padding:0 10px 20px;gap:10px}
+#panel>*{flex:none}body.dark #panel{background:#101713}
+.top{position:sticky;top:0;margin:0 -10px;background:#14912f;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 12px 12px;display:flex;justify-content:space-between;align-items:center}
+#panel input:not([type]){flex:none}
+.user{display:flex;gap:10px;align-items:center;text-align:left;background:none;color:inherit;border-radius:0;border-bottom:1px solid #8883}
+.user span{font-size:28px}.user small{display:block;opacity:.65}
+#panel input[type=checkbox]{appearance:none;width:44px;height:24px;border-radius:12px;background:#bbb;padding:2px;flex:none}
+#panel input[type=checkbox]::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff}
+#panel input[type=checkbox]:checked{background:#14912f}#panel input[type=checkbox]:checked::before{margin-left:20px}
+.sw{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.sw button{aspect-ratio:1;border-radius:50%;padding:0}
+#preview{padding:12px;border:1px solid #8885;border-radius:12px}
 </style>
 </head>
 <body>
-<header><span>🌿 Kerala Chat</span><span id="online"></span></header>
+<header><span>🌿 Kerala Chat</span><span><button id="users_b">👥 <span id="online"></span></button><button id="dark">🌙</button><button id="menu">☰</button></span></header>
 <form id="login">
+  <svg viewBox="0 0 120 120" width="130" role="img" aria-label="Kerala Chat logo">
+    <circle cx="60" cy="60" r="58" fill="#fff"/>
+    <path d="M60 22c-23 0-40 15-40 34 0 10 5 19 13 25l-3 17 19-9q5 1 11 1c23 0 40-15 40-34S83 22 60 22z" fill="#14912f"/>
+    <path d="M60 76C40 66 40 45 60 34c20 11 20 32 0 42z" fill="#b9f27c"/>
+    <path d="M60 40v40M60 52l-9-6M60 52l9-6M60 63l-10-7M60 63l10-7" stroke="#0b5d1e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  </svg>
+  <h1>Kerala Chat</h1>
+  <p>മലയാളികളുടെ സ്വന്തം കൂട്ടായ്മ<br>🎙️ ലൈവ് വോയിസ് 💬 ചാറ്റ് 🎉 ഇമോജി</p>
   <input id="name" maxlength="18" placeholder="നിങ്ങളുടെ പേര്" required>
-  <button class="go">ചാറ്റിൽ കയറുക</button>
+  <button class="go">ചാറ്റിലേക്ക് പ്രവേശിക്കൂ</button>
+  <small>എല്ലാവരോടും മാന്യമായി സംസാരിക്കുക</small>
 </form>
 <div id="app" hidden>
+  <div id="panel" hidden></div>
   <section id="stage">
-    <b>🎙️ Live Stage <span id="count"></span></b>
+    <b>🎙️ Live Stage <span id="count"></span></b> <button id="min" style="float:right">⌃</button>
     <div id="speakers"></div>
     <div class="row">
       <button id="join">Stage-ൽ കയറുക</button>
       <button id="mute" hidden>🎤 Mute</button>
       <button id="hand">✋ കൈ ഉയർത്തുക</button>
       <button id="sound">🔊</button>
+      <button id="theme">🎨</button>
     </div>
   </section>
+  <div id="deco">🎈✨🎊🌼🎈✨🎊🌼🎈✨🎊🌼🎈</div>
   <main id="chat"></main>
+  <div id="note" hidden></div>
   <div id="picker" hidden></div>
   <footer id="write">
     <button id="emo" aria-label="Emoji">😀</button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <button id="plus" aria-label="Photo">➕</button>
     <input id="text" maxlength="500" placeholder="മെസ്സേജ് ടൈപ്പ് ചെയ്യൂ">
     <button id="rec" aria-label="Voice message">🎤</button>
     <button id="send" class="go" aria-label="Send">➤</button>
@@ -60,6 +105,7 @@ footer{border-top:1px solid #dde7e0;padding:8px;display:flex;gap:6px;padding-bot
     <span id="timer" style="flex:1;align-self:center;text-align:center"></span>
     <button id="sendrec" class="go">അയക്കുക ➤</button>
   </footer>
+  <nav id="nav"><button id="n_stage">🎙️</button><button id="n_re">🔄</button><button id="n_pm">✉️</button><button id="n_bell">🔔</button><button id="n_users">👥</button></nav>
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -80,22 +126,49 @@ socket.on('connect', () => socket.emit('join', myName, r => {
 socket.on('disconnect', () => { Object.keys(out).forEach(k => drop(out, k)); Object.keys(inc).forEach(k => drop(inc, k)); stopMic(); });
 
 // ---- ചാറ്റ് ----
+let cfg = { av: '🙂', color: '#b3175b', tc: '', bold: false, serif: false, bell: true, dark: false }, pm, reply, actx;
+try { Object.assign(cfg, JSON.parse(localStorage.cfg)); } catch {}
+const save = () => { try { localStorage.cfg = JSON.stringify(cfg); } catch {} };
+function note() {
+  $('note').hidden = !pm && !reply;
+  $('note').textContent = (pm ? `🔒 ${pm.name}-ന് സ്വകാര്യം  ` : '') + (reply ? `↩ ${reply}  ` : '') + '✖';
+}
+$('note').onclick = () => { pm = reply = null; note(); };
+function post(m) { socket.emit('msg', { ...m, style: cfg, to: pm && pm.id, re: reply }); reply = null; note(); }
 function show(m) {
   const chat = $('chat'), near = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 150;
-  const box = el('div', '', 'm'), n = el('b', m.name);
-  let h = 0; for (const c of m.name) h = (h * 31 + c.codePointAt(0)) % 360;
-  n.style.color = `hsl(${h} 70% 38%)`;
-  box.append(n, el('small', new Date(m.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
-  if (m.type === 'text') box.append(el('div', m.text));
-  if (m.type === 'anim') { const i = el('img'); i.src = gif(m.code); i.alt = 'emoji'; box.append(i); }
-  if (m.type === 'voice') { const a = el('audio'); a.controls = true; a.src = URL.createObjectURL(new Blob([m.audio], { type: m.mime })); box.append(a); }
+  const st = m.style || {}, box = el('div', '', 'm'), body = el('div', '', 'body'), n = el('b', m.name);
+  n.style.color = st.color;
+  const re = el('button', '↩', 'act'), flag = el('button', '🚩', 'act');
+  re.onclick = () => { reply = `${m.name}: ${m.text || '📎'}`.slice(0, 80); note(); $('text').focus(); };
+  flag.onclick = () => { if (confirm('ഈ മെസ്സേജ് നിങ്ങളുടെ സ്ക്രീനിൽ നിന്ന് മറയ്ക്കണോ?')) box.remove(); };
+  body.append(flag, re, n, el('small', new Date(m.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.pm ? ` 🔒 → ${m.pm}` : '')));
+  if (m.re) body.append(el('div', m.re, 'q'));
+  if (m.type === 'text') {
+    const t = el('div', m.text); t.style.color = st.tc;
+    if (st.bold) t.style.fontWeight = 700;
+    if (st.serif) t.style.fontFamily = 'serif';
+    body.append(t);
+  }
+  if (m.type === 'anim') { const i = el('img'); i.src = gif(m.code); i.alt = 'emoji'; body.append(i); }
+  if (m.type === 'voice') { const x = el('audio'); x.controls = true; x.src = URL.createObjectURL(new Blob([m.audio], { type: m.mime })); body.append(x); }
+  if (m.type === 'img') { const i = el('img', '', 'photo'); i.src = URL.createObjectURL(new Blob([m.img], { type: 'image/jpeg' })); body.append(i); }
+  box.append(el('span', st.av || '🙂', 'av'), body);
   chat.append(box);
   if (near || m.name === myName) chat.scrollTop = chat.scrollHeight;
 }
+function beep() {
+  if (!cfg.bell || !actx) return;
+  const o = actx.createOscillator(), g = actx.createGain();
+  g.gain.value = 0.05; o.frequency.value = 880; o.connect(g).connect(actx.destination);
+  o.start(); o.stop(actx.currentTime + 0.12);
+}
+document.addEventListener('click', () => { actx = actx || new AudioContext(); actx.resume(); });
+socket.on('msg', m => { if (m.name !== myName) beep(); });
 socket.on('msg', show);
 function sendText() {
   const text = $('text').value.trim();
-  if (text) socket.emit('msg', { type: 'text', text });
+  if (text) post({ type: 'text', text });
   $('text').value = ''; $('picker').hidden = true;
 }
 $('send').onclick = sendText;
@@ -106,7 +179,7 @@ const head = t => { const d = el('div', t); d.style.fontWeight = 700; $('picker'
 head('Animated (തൊട്ടാൽ അയക്കും)');
 '1f600 1f602 1f923 1f60d 1f970 1f618 1f60e 1f622 1f62d 1f621 1f631 1f634 1f914 1f973 2764_fe0f 1f525 1f389 1f44d 1f44f 1f64f'.split(' ').forEach(c => {
   const b = el('button'), i = el('img'); i.src = gif(c); i.alt = c; i.loading = 'lazy'; b.append(i);
-  b.onclick = () => { socket.emit('msg', { type: 'anim', code: c }); $('picker').hidden = true; };
+  b.onclick = () => { post({ type: 'anim', code: c }); $('picker').hidden = true; };
   $('picker').append(b);
 });
 head('സാധാ ഇമോജി');
@@ -128,7 +201,7 @@ $('rec').onclick = async () => {
     clearInterval(tick); stream.getTracks().forEach(t => t.stop());
     $('recbar').hidden = true; $('write').hidden = false; rec = null;
     const blob = new Blob(parts, { type: r.mimeType });
-    if (r.send && blob.size < 2.8e6) socket.emit('msg', { type: 'voice', mime: blob.type, audio: blob });
+    if (r.send && blob.size < 2.8e6) post({ type: 'voice', mime: blob.type, audio: blob });
   };
   r.start(); $('write').hidden = true; $('recbar').hidden = false; $('picker').hidden = true;
   $('timer').textContent = '🔴 0s';
@@ -204,6 +277,91 @@ socket.on('users', list => {
   $('mute').textContent = self().muted ? '🔇 Unmute' : '🎤 Mute';
   $('hand').hidden = !!self().stage;
 });
+
+// ---- സെറ്റിങ്സ്, ആളുകൾ, ഫോട്ടോ ----
+const profile = () => socket.emit('profile', cfg);
+socket.on('connect', () => setTimeout(profile, 300));
+function list(q) {
+  const box = $('ulist'); if (!box) return;
+  box.textContent = '';
+  users.filter(u => u.name.toLowerCase().includes(q.toLowerCase())).forEach(u => {
+    const b = el('button', '', 'user'), t = el('div'), n = el('b', u.name + (u.id === me ? ' (നിങ്ങൾ)' : ''));
+    n.style.color = u.color;
+    t.append(n, el('small', u.status || 'ഓൺലൈൻ'));
+    b.append(el('span', u.av || '🙂'), t);
+    b.onclick = () => {
+      if (u.id === me) return;
+      if (u.pmOff) return alert('ഇദ്ദേഹം സ്വകാര്യ മെസ്സേജ് ഓഫ് ചെയ്തിരിക്കുന്നു');
+      pm = u; note(); $('panel').hidden = true;
+    };
+    box.append(b);
+  });
+}
+socket.on('users', () => { if ($('search')) list($('search').value); });
+function panel(kind) {
+  const p = $('panel');
+  p.hidden = false; p.textContent = '';
+  const top = el('div', '', 'top'), x = el('button', '✕');
+  x.onclick = () => { p.hidden = true; p.textContent = ''; };
+  top.append(el('b', kind === 'users' ? '👥 ഓൺലൈൻ ആളുകൾ' : '⚙️ സെറ്റിങ്സ്'), x); p.append(top);
+  if (kind === 'users') {
+    const s = el('input'), box = el('div'); s.id = 'search'; s.placeholder = 'പേര് തിരയൂ'; box.id = 'ulist';
+    s.oninput = () => list(s.value);
+    p.append(s, box); return list('');
+  }
+  const preview = el('div', 'ഇങ്ങനെയായിരിക്കും നിങ്ങളുടെ മെസ്സേജ്!'); preview.id = 'preview';
+  const apply = () => {
+    save(); profile(); dark(); deco();
+    preview.style.cssText = `color:${cfg.tc};font-weight:${cfg.bold ? 700 : 400};font-family:${cfg.serif ? 'serif' : 'inherit'}`;
+  };
+  const field = (label, input, key) => {
+    const l = el('label', label), check = input.type === 'checkbox';
+    if (check) input.checked = cfg[key]; else input.value = cfg[key] || '';
+    input.onchange = () => { cfg[key] = check ? input.checked : input.value; apply(); };
+    l.append(input); p.append(l);
+  };
+  const toggle = (label, key) => { const i = el('input'); i.type = 'checkbox'; field(label, i, key); };
+  const swatches = (label, key) => {
+    const g = el('div', '', 'sw');
+    '#222222 #e53935 #fb8c00 #f9a825 #7cb342 #14912f #00897b #00acc1 #1e88e5 #3949ab #6a1b9a #8e24aa #d81b60 #b3175b #6d4c41 #607d8b'.split(' ').forEach(c => {
+      const b = el('button'); b.style.background = c; b.setAttribute('aria-label', c);
+      b.onclick = () => { cfg[key] = c; apply(); }; g.append(b);
+    });
+    p.append(el('b', label), g);
+  };
+  const av = el('select');
+  '🙂 😎 🥳 👑 🦁 🐯 🐘 🦋 🌸 🌴 ⚽ 🎵'.split(' ').forEach(v => av.append(el('option', v)));
+  const status = el('input'); status.maxLength = 60; status.placeholder = 'ഉദാ: Happy New Year';
+  field('അവതാർ', av, 'av'); field('സ്റ്റാറ്റസ്', status, 'status');
+  toggle('സ്വകാര്യ മെസ്സേജ് ഓഫ്', 'pmOff'); toggle('ഡാർക്ക് തീം', 'dark');
+  toggle('അലങ്കാരങ്ങൾ മറയ്ക്കുക', 'noDeco'); toggle('നോട്ടിഫിക്കേഷൻ ശബ്ദം', 'bell');
+  p.append(preview);
+  toggle('Bold എഴുത്ത്', 'bold'); toggle('സ്റ്റൈൽ ഫോണ്ട്', 'serif');
+  swatches('എഴുത്തിന്റെ നിറം', 'tc'); swatches('പേരിന്റെ നിറം', 'color');
+  const leave = el('button', '🚪 പുറത്തു കടക്കുക'); leave.onclick = () => location.reload(); p.append(leave);
+  apply();
+}
+const deco = () => $('deco').hidden = !!cfg.noDeco;
+$('menu').onclick = () => panel('settings');
+$('users_b').onclick = $('n_users').onclick = $('n_pm').onclick = () => panel('users');
+const dark = () => document.body.classList.toggle('dark', cfg.dark);
+$('dark').onclick = () => { cfg.dark = !cfg.dark; save(); dark(); };
+deco(); dark();
+$('min').onclick = $('n_stage').onclick = () => $('stage').classList.toggle('min');
+const themes = ['#0d3b52', '#4a1d5f', '#14532d', '#7a1f2b']; let th = 0;
+$('theme').onclick = () => $('stage').style.background = themes[++th % 4];
+$('n_re').onclick = () => location.reload();
+$('n_bell').onclick = () => { cfg.bell = !cfg.bell; save(); $('n_bell').textContent = cfg.bell ? '🔔' : '🔕'; };
+$('n_bell').textContent = cfg.bell ? '🔔' : '🔕';
+$('plus').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = '';
+  if (!f) return;
+  const bmp = await createImageBitmap(f), k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+  const c = el('canvas'); c.width = bmp.width * k; c.height = bmp.height * k;
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  c.toBlob(img => post({ type: 'img', img }), 'image/jpeg', 0.7);
+};
 </script>
 </body>
 </html>

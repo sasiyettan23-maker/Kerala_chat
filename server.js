@@ -32,16 +32,35 @@ io.on('connection', socket => {
     update();
   });
 
+  socket.on('profile', p => {
+    const u = users.get(socket.id);
+    if (!u || !p) return;
+    u.av = String(p.av || '').slice(0, 4);
+    u.color = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '';
+    u.status = String(p.status || '').slice(0, 60);
+    u.pmOff = !!p.pmOff;
+    update();
+  });
+
   socket.on('msg', m => {
     const u = users.get(socket.id);
     if (!u || !m || Date.now() - last < 500) return;
     const msg = { name: u.name, time: Date.now(), type: m.type };
+    const st = m.style || {}, hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '';
+    msg.style = { av: String(st.av || '').slice(0, 4), color: hex(st.color), tc: hex(st.tc), bold: !!st.bold, serif: !!st.serif };
+    if (m.re) msg.re = String(m.re).slice(0, 80);
     if (m.type === 'text') msg.text = String(m.text || '').slice(0, 500);
     else if (m.type === 'anim' && /^[0-9a-f_]{4,20}$/.test(m.code)) msg.code = m.code;
     else if (m.type === 'voice' && Buffer.isBuffer(m.audio) && /^audio\//.test(m.mime)) { msg.audio = m.audio; msg.mime = String(m.mime).slice(0, 60); }
+    else if (m.type === 'img' && Buffer.isBuffer(m.img) && m.img.length < 8e5) msg.img = m.img;
     else return;
     if (msg.type === 'text' && !msg.text.trim()) return;
     last = Date.now();
+    if (m.to) {
+      if (!users.has(m.to) || users.get(m.to).pmOff) return;
+      msg.pm = users.get(m.to).name;
+      return io.to(m.to).to(socket.id).emit('msg', msg);
+    }
     history.push(msg);
     if (history.length > 40) history.shift();
     io.to('room').emit('msg', msg);
