@@ -1,367 +1,112 @@
 <!doctype html>
-<html lang="ml">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kerala Chat</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Last Zone</title>
 <style>
-*{box-sizing:border-box;margin:0}
-body{font-family:system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;background:#fff;color:#16241c;max-width:600px;margin:auto}
-[hidden]{display:none!important}
-button{font:inherit;border:0;border-radius:18px;padding:7px 13px;background:#e4efe8;color:#10351f;cursor:pointer}
-input{font:inherit;border:1px solid #cbd8cf;border-radius:20px;padding:9px 14px;min-width:0;flex:1}
-header{background:#14912f;color:#fff;padding:12px;font-weight:700;display:flex;justify-content:space-between;padding-top:calc(12px + env(safe-area-inset-top))}
-#login{margin:auto;display:flex;flex-direction:column;gap:12px;width:80%}
-#login input{flex:none}
-.go{background:#14912f;color:#fff}
-#app{flex:1;min-height:0;display:flex;flex-direction:column}
-#stage{margin:8px;padding:11px;border-radius:14px;background:#0d3b52;color:#fff}
-#speakers,.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chip{background:#ffffff22;border-radius:15px;padding:5px 10px;font-size:14px}
-.talk{outline:2px solid #5dff8b}
-#chat{flex:1;overflow-y:auto;padding:10px}
-.m{margin-bottom:12px;overflow-wrap:anywhere}
-.m b{font-size:14px}.m small{color:#849187;margin-left:6px}
-.m img{width:90px;height:90px;display:block}
-.m audio{display:block;margin-top:4px;max-width:100%;height:40px}
-footer{border-top:1px solid #dde7e0;padding:8px;display:flex;gap:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-#picker{height:190px;overflow-y:auto;padding:8px;border-top:1px solid #dde7e0}
-#picker button{background:none;font-size:25px;padding:5px}
-#picker img{width:42px;height:42px}
-header{align-items:center}header button{background:#ffffff22;color:#fff;margin-left:4px}
-#deco{text-align:center;white-space:nowrap;overflow:hidden;font-size:18px}
-.m{display:flex;gap:8px}.av{font-size:26px}.body{flex:1;min-width:0}
-.m .act{background:none;float:right;padding:0 6px;opacity:.5}
-.q{font-size:12px;border-left:3px solid #14912f;padding-left:6px;opacity:.7}
-.m img.photo{width:auto;height:auto;max-width:100%;max-height:220px;border-radius:10px}
-#panel{max-height:45vh;overflow:auto;padding:10px;border-bottom:2px solid #14912f;display:flex;flex-direction:column;gap:8px}
-#panel label{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#note{font-size:13px;padding:4px 10px;background:#fff3c4;color:#333}
-#nav{display:flex;justify-content:space-around;background:#14912f;padding:5px 5px calc(5px + env(safe-area-inset-bottom))}
-#nav button{background:none;font-size:20px}
-footer{padding-bottom:8px}
-#stage.min #speakers,#stage.min .row{display:none}
-body.dark{background:#101713;color:#e6eee8}body.dark input,body.dark select{background:#1b261f;color:#e6eee8}
-#login{margin:0;width:100%;flex:1;justify-content:center;align-items:center;text-align:center;padding:28px;color:#fff;background:linear-gradient(160deg,#1fae45,#0b5d1e 60%,#06361a)}
-#login h1{font-size:38px}#login p{line-height:1.8}
-#login input{width:100%;max-width:320px;text-align:center;background:#fff;color:#16241c;border:0}
-#login .go{width:100%;max-width:320px;background:#b9f27c;color:#06361a;font-weight:700;padding:12px}
-body:has(#app[hidden]) header{display:none}
-#panel{position:fixed;inset:0;max-width:600px;margin:auto;max-height:none;background:#fff;z-index:5;border:0;padding:0 10px 20px;gap:10px}
-#panel>*{flex:none}body.dark #panel{background:#101713}
-.top{position:sticky;top:0;margin:0 -10px;background:#14912f;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 12px 12px;display:flex;justify-content:space-between;align-items:center}
-#panel input:not([type]){flex:none}
-.user{display:flex;gap:10px;align-items:center;text-align:left;background:none;color:inherit;border-radius:0;border-bottom:1px solid #8883}
-.user span{font-size:28px}.user small{display:block;opacity:.65}
-#panel input[type=checkbox]{appearance:none;width:44px;height:24px;border-radius:12px;background:#bbb;padding:2px;flex:none}
-#panel input[type=checkbox]::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff}
-#panel input[type=checkbox]:checked{background:#14912f}#panel input[type=checkbox]:checked::before{margin-left:20px}
-.sw{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.sw button{aspect-ratio:1;border-radius:50%;padding:0}
-#preview{padding:12px;border:1px solid #8885;border-radius:12px}
-</style>
-</head>
-<body>
-<header><span>🌿 Kerala Chat</span><span><button id="users_b">👥 <span id="online"></span></button><button id="dark">🌙</button><button id="menu">☰</button></span></header>
-<form id="login">
-  <svg viewBox="0 0 120 120" width="130" role="img" aria-label="Kerala Chat logo">
-    <circle cx="60" cy="60" r="58" fill="#fff"/>
-    <path d="M60 22c-23 0-40 15-40 34 0 10 5 19 13 25l-3 17 19-9q5 1 11 1c23 0 40-15 40-34S83 22 60 22z" fill="#14912f"/>
-    <path d="M60 76C40 66 40 45 60 34c20 11 20 32 0 42z" fill="#b9f27c"/>
-    <path d="M60 40v40M60 52l-9-6M60 52l9-6M60 63l-10-7M60 63l10-7" stroke="#0b5d1e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-  </svg>
-  <h1>Kerala Chat</h1>
-  <p>മലയാളികളുടെ സ്വന്തം കൂട്ടായ്മ<br>🎙️ ലൈവ് വോയിസ് 💬 ചാറ്റ് 🎉 ഇമോജി</p>
-  <input id="name" maxlength="18" placeholder="നിങ്ങളുടെ പേര്" required>
-  <button class="go">ചാറ്റിലേക്ക് പ്രവേശിക്കൂ</button>
-  <small>എല്ലാവരോടും മാന്യമായി സംസാരിക്കുക</small>
-</form>
-<div id="app" hidden>
-  <div id="panel" hidden></div>
-  <section id="stage">
-    <b>🎙️ Live Stage <span id="count"></span></b> <button id="min" style="float:right">⌃</button>
-    <div id="speakers"></div>
-    <div class="row">
-      <button id="join">Stage-ൽ കയറുക</button>
-      <button id="mute" hidden>🎤 Mute</button>
-      <button id="hand">✋ കൈ ഉയർത്തുക</button>
-      <button id="sound">🔊</button>
-      <button id="theme">🎨</button>
-    </div>
-  </section>
-  <div id="deco">🎈✨🎊🌼🎈✨🎊🌼🎈✨🎊🌼🎈</div>
-  <main id="chat"></main>
-  <div id="note" hidden></div>
-  <div id="picker" hidden></div>
-  <footer id="write">
-    <button id="emo" aria-label="Emoji">😀</button>
-    <input type="file" id="file" accept="image/*" hidden>
-    <button id="plus" aria-label="Photo">➕</button>
-    <input id="text" maxlength="500" placeholder="മെസ്സേജ് ടൈപ്പ് ചെയ്യൂ">
-    <button id="rec" aria-label="Voice message">🎤</button>
-    <button id="send" class="go" aria-label="Send">➤</button>
-  </footer>
-  <footer id="recbar" hidden>
-    <button id="cancel">🗑️ ഒഴിവാക്കുക</button>
-    <span id="timer" style="flex:1;align-self:center;text-align:center"></span>
-    <button id="sendrec" class="go">അയക്കുക ➤</button>
-  </footer>
-  <nav id="nav"><button id="n_stage">🎙️</button><button id="n_re">🔄</button><button id="n_pm">✉️</button><button id="n_bell">🔔</button><button id="n_users">👥</button></nav>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden;background:#111;color:#fff;font:13px system-ui,sans-serif;touch-action:none;position:fixed;inset:0}
+canvas{display:block}
+button{font:inherit;font-weight:700;color:#fff;background:#0008;border:1px solid #fff5;border-radius:6px;padding:8px 12px;cursor:pointer}
+input,select{font:inherit;padding:8px;border-radius:6px;border:0;user-select:text;-webkit-user-select:text;min-width:0}
+.y{background:linear-gradient(#ffd23e,#f0a500);color:#221a00;border:0}
+#lobby{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+#lobby>*{position:absolute;pointer-events:auto}
+#card{top:10px;left:10px;background:#0007;padding:8px 14px;border-radius:8px;line-height:1.5;border-left:4px solid #f2b632}
+#logo{top:10px;left:50%;transform:translateX(-50%);font-size:24px;font-weight:900;letter-spacing:5px;color:#ffd23e}
+#nav{top:10px;right:10px;display:flex;gap:6px}
+#squad{left:10px;bottom:118px;line-height:1.7}
+#start{left:10px;bottom:12px;width:190px;font-size:24px;padding:13px}
+#room{left:10px;bottom:76px;width:190px}
+#looks{right:10px;bottom:12px;display:flex;gap:6px}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);background:#14181cf2;padding:12px;overflow:auto;z-index:6;display:none;pointer-events:auto}
+.panel h2{font-size:17px;color:#ffd23e;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #fff2}
+.row span{flex:1}.row input[type=range]{width:140px}
+#toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:9;background:#000d;padding:8px 14px;border-radius:8px;display:none;gap:10px;align-items:center;white-space:nowrap}
+#game{display:none}
+.hud{position:fixed;text-shadow:0 1px 3px #000;pointer-events:none}
+#compass{top:6px;left:50%;transform:translateX(-50%);font-weight:700;background:#0006;padding:2px 14px;border-radius:4px;white-space:pre}
+#stats{top:32px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#mini{position:fixed;top:6px;right:6px;width:130px;height:130px;border:1px solid #fff8;background:#4d7038;border-radius:4px}
+#feed{top:52px;left:8px;font-size:11px;line-height:1.6}
+#team{bottom:170px;left:8px;line-height:1.7;font-size:12px}
+#hpw{bottom:6px;left:50%;transform:translateX(-50%);width:220px}
+.bar{height:9px;background:#0008;margin-top:3px;border:1px solid #fff4}.bar i{display:block;height:100%;width:0;background:#eee}
+#ar i{background:#4aa3ff}
+#slots{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#slots button{width:106px;height:42px;padding:2px;font-size:11px;white-space:pre}
+#slots button.on{border:2px solid #ffd23e}
+#cross{position:fixed;top:50%;left:50%;width:22px;height:22px;margin:-11px;pointer-events:none;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;-webkit-mask:radial-gradient(circle,#000 2px,transparent 3px 5px,#000 6px);mask:radial-gradient(circle,#000 2px,transparent 3px 5px,#000 6px)}
+#scope{position:fixed;inset:0;display:none;pointer-events:none;background:linear-gradient(#000,#000) center/1px 100% no-repeat,linear-gradient(#000,#000) center/100% 1px no-repeat,radial-gradient(circle,transparent 38vh,#000 39vh)}
+#msg{top:20%;width:100%;text-align:center;font-size:22px;font-weight:800;white-space:pre-line}
+#hurt{inset:0;box-shadow:inset 0 0 120px 30px #c00;opacity:0;transition:opacity .3s}
+#loot{position:fixed;left:62%;top:46%;display:none}
+#jumpPlane{position:fixed;left:50%;top:56%;transform:translateX(-50%);font-size:22px;padding:14px 38px;display:none}
+.tb{position:fixed;width:calc(54px*var(--s,1));height:calc(54px*var(--s,1));border-radius:50%;padding:0;font-size:11px;touch-action:none;background:#0006}
+.tb.on{background:#f0a500cc}
+#exit{position:fixed;top:6px;left:8px;padding:5px 10px}
+#stick{position:fixed;left:40px;bottom:36px;width:120px;height:120px;border-radius:50%;border:2px solid #fff7;background:#0003;pointer-events:none}
+#knob{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#fffa}
+.touch{display:none}body.mobile .touch{display:block}
+@media(max-height:480px){#mini{width:104px;height:104px}#logo{font-size:18px}}
+@media(orientation:portrait){body.mobile #rotate{display:flex}}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:#0c1210;align-items:center;justify-content:center;font-size:20px;text-align:center;padding:30px}
+</style></head><body>
+
+<div id="lobby">
+  <div id="card">Connecting…</div>
+  <div id="logo">LAST ZONE</div>
+  <div id="nav"><button data-open="friends">👥 Friends <b id="badge"></b></button><button data-open="settings">⚙ Settings</button></div>
+  <div id="squad"></div>
+  <input id="room" maxlength="12" placeholder="Room code (optional)">
+  <button id="start" class="y">START</button>
+  <div id="looks"><button data-look="0">Skin</button><button data-look="1">Shirt</button><button data-look="2">Pants</button></div>
 </div>
-<script src="/socket.io/socket.io.js"></script>
-<script>
-const $ = id => document.getElementById(id);
-const socket = io({ autoConnect: false });
-let me, myName, ice, users = [], mic, quiet = false;
-const out = {}, inc = {}; // out: എന്റെ ശബ്ദം പോകുന്നത്, inc: എനിക്ക് വരുന്നത്
-const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
-const self = () => users.find(u => u.id === me) || {};
-const gif = c => `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif`;
+<div class="panel" id="friends">
+  <h2>Friends <button data-close>✕</button></h2>
+  <div class="row"><span>Your ID: <b id="myId" style="font-size:18px;user-select:text"></b></span></div>
+  <div class="row"><input id="fid" maxlength="6" placeholder="Friend's ID" style="flex:1"><button id="add" class="y">Add</button></div>
+  <div id="list"></div>
+</div>
+<div class="panel" id="settings">
+  <h2>Settings <button data-close>✕</button></h2>
+  <div class="row"><span>Your name</span><input id="name" maxlength="16"></div>
+  <div class="row"><span>Graphics</span><select data-set="quality"><option value="low">Smooth</option><option value="medium">Balanced</option><option value="high">HD</option></select></div>
+  <div class="row"><span>Camera sensitivity</span><input type="range" data-set="sens" min="0.3" max="2.5" step="0.1"></div>
+  <div class="row"><span>Scope sensitivity</span><input type="range" data-set="adsSens" min="0.3" max="2.5" step="0.1"></div>
+  <div class="row"><span>Button size</span><input type="range" data-set="size" min="0.8" max="1.35" step="0.05"></div>
+  <div class="row"><span>Sound volume</span><input type="range" data-set="volume" min="0" max="1" step="0.1"></div>
+  <div class="row"><span>Left-side fire button</span><input type="checkbox" data-set="leftFire"></div>
+  <div class="row"><span>Auto pick up ammo and medkits</span><input type="checkbox" data-set="autoLoot"></div>
+  <div class="row"><span>Invert vertical look</span><input type="checkbox" data-set="invert"></div>
+  <div class="row"><span>Show FPS</span><input type="checkbox" data-set="fps"></div>
+</div>
+<div id="toast"></div>
 
-$('login').onsubmit = e => { e.preventDefault(); myName = $('name').value.trim(); if (myName) socket.connect(); };
-socket.on('connect', () => socket.emit('join', myName, r => {
-  me = r.id; ice = r.ice;
-  $('login').hidden = true; $('app').hidden = false;
-  $('chat').textContent = ''; r.history.forEach(show);
-}));
-socket.on('disconnect', () => { Object.keys(out).forEach(k => drop(out, k)); Object.keys(inc).forEach(k => drop(inc, k)); stopMic(); });
-
-// ---- ചാറ്റ് ----
-let cfg = { av: '🙂', color: '#b3175b', tc: '', bold: false, serif: false, bell: true, dark: false }, pm, reply, actx;
-try { Object.assign(cfg, JSON.parse(localStorage.cfg)); } catch {}
-const save = () => { try { localStorage.cfg = JSON.stringify(cfg); } catch {} };
-function note() {
-  $('note').hidden = !pm && !reply;
-  $('note').textContent = (pm ? `🔒 ${pm.name}-ന് സ്വകാര്യം  ` : '') + (reply ? `↩ ${reply}  ` : '') + '✖';
-}
-$('note').onclick = () => { pm = reply = null; note(); };
-function post(m) { socket.emit('msg', { ...m, style: cfg, to: pm && pm.id, re: reply }); reply = null; note(); }
-function show(m) {
-  const chat = $('chat'), near = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 150;
-  const st = m.style || {}, box = el('div', '', 'm'), body = el('div', '', 'body'), n = el('b', m.name);
-  n.style.color = st.color;
-  const re = el('button', '↩', 'act'), flag = el('button', '🚩', 'act');
-  re.onclick = () => { reply = `${m.name}: ${m.text || '📎'}`.slice(0, 80); note(); $('text').focus(); };
-  flag.onclick = () => { if (confirm('ഈ മെസ്സേജ് നിങ്ങളുടെ സ്ക്രീനിൽ നിന്ന് മറയ്ക്കണോ?')) box.remove(); };
-  body.append(flag, re, n, el('small', new Date(m.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.pm ? ` 🔒 → ${m.pm}` : '')));
-  if (m.re) body.append(el('div', m.re, 'q'));
-  if (m.type === 'text') {
-    const t = el('div', m.text); t.style.color = st.tc;
-    if (st.bold) t.style.fontWeight = 700;
-    if (st.serif) t.style.fontFamily = 'serif';
-    body.append(t);
-  }
-  if (m.type === 'anim') { const i = el('img'); i.src = gif(m.code); i.alt = 'emoji'; body.append(i); }
-  if (m.type === 'voice') { const x = el('audio'); x.controls = true; x.src = URL.createObjectURL(new Blob([m.audio], { type: m.mime })); body.append(x); }
-  if (m.type === 'img') { const i = el('img', '', 'photo'); i.src = URL.createObjectURL(new Blob([m.img], { type: 'image/jpeg' })); body.append(i); }
-  box.append(el('span', st.av || '🙂', 'av'), body);
-  chat.append(box);
-  if (near || m.name === myName) chat.scrollTop = chat.scrollHeight;
-}
-function beep() {
-  if (!cfg.bell || !actx) return;
-  const o = actx.createOscillator(), g = actx.createGain();
-  g.gain.value = 0.05; o.frequency.value = 880; o.connect(g).connect(actx.destination);
-  o.start(); o.stop(actx.currentTime + 0.12);
-}
-document.addEventListener('click', () => { actx = actx || new AudioContext(); actx.resume(); });
-socket.on('msg', m => { if (m.name !== myName) beep(); });
-socket.on('msg', show);
-function sendText() {
-  const text = $('text').value.trim();
-  if (text) post({ type: 'text', text });
-  $('text').value = ''; $('picker').hidden = true;
-}
-$('send').onclick = sendText;
-$('text').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) sendText(); };
-
-// ---- ഇമോജി ----
-const head = t => { const d = el('div', t); d.style.fontWeight = 700; $('picker').append(d); };
-head('Animated (തൊട്ടാൽ അയക്കും)');
-'1f600 1f602 1f923 1f60d 1f970 1f618 1f60e 1f622 1f62d 1f621 1f631 1f634 1f914 1f973 2764_fe0f 1f525 1f389 1f44d 1f44f 1f64f'.split(' ').forEach(c => {
-  const b = el('button'), i = el('img'); i.src = gif(c); i.alt = c; i.loading = 'lazy'; b.append(i);
-  b.onclick = () => { post({ type: 'anim', code: c }); $('picker').hidden = true; };
-  $('picker').append(b);
-});
-head('സാധാ ഇമോജി');
-'😀 😃 😄 😁 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😜 🤪 🤗 🤭 🤫 🤔 😐 😏 🙄 😬 😌 😴 🤒 🤯 🥳 😎 😕 😮 😳 🥺 😢 😭 😱 😤 😡 👍 👎 👏 🙌 🙏 🤝 👋 ✌️ 🤞 💪 ❤️ 🧡 💚 💙 💜 💔 🔥 ✨ 🎉 🎂 🌹 🌴 ☕ 🍛 ⚽ 🏏 🎵 💯'.split(' ').forEach(x => {
-  const b = el('button', x); b.onclick = () => $('text').value += x; $('picker').append(b);
-});
-$('emo').onclick = () => $('picker').hidden = !$('picker').hidden;
-
-// ---- വോയിസ് മെസ്സേജ് ----
-let rec, tick;
-$('rec').onclick = async () => {
-  if (rec) return;
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch { return alert('മൈക്ക് പെർമിഷൻ Allow ചെയ്യൂ'); }
-  const parts = [], r = rec = new MediaRecorder(stream); let sec = 0;
-  r.ondataavailable = e => parts.push(e.data);
-  r.onstop = () => {
-    clearInterval(tick); stream.getTracks().forEach(t => t.stop());
-    $('recbar').hidden = true; $('write').hidden = false; rec = null;
-    const blob = new Blob(parts, { type: r.mimeType });
-    if (r.send && blob.size < 2.8e6) post({ type: 'voice', mime: blob.type, audio: blob });
-  };
-  r.start(); $('write').hidden = true; $('recbar').hidden = false; $('picker').hidden = true;
-  $('timer').textContent = '🔴 0s';
-  tick = setInterval(() => { $('timer').textContent = `🔴 ${++sec}s`; if (sec >= 60) finish(true); }, 1000);
-};
-function finish(send) { if (rec && rec.state !== 'inactive') { rec.send = send; rec.stop(); } }
-$('sendrec').onclick = () => finish(true);
-$('cancel').onclick = () => finish(false);
-
-// ---- ലൈവ് സ്റ്റേജ് (WebRTC) ----
-function drop(map, id) { if (!map[id]) return; map[id].close(); if (map[id].audio) map[id].audio.remove(); delete map[id]; }
-function peer(map, id, dir) {
-  drop(map, id);
-  const pc = map[id] = new RTCPeerConnection({ iceServers: ice });
-  pc.onicecandidate = e => e.candidate && socket.emit('signal', { to: id, dir, ice: e.candidate });
-  return pc;
-}
-async function call(id) {
-  if (!mic || id === me) return;
-  const pc = peer(out, id, 'in');
-  mic.getTracks().forEach(t => pc.addTrack(t, mic));
-  await pc.setLocalDescription(await pc.createOffer());
-  socket.emit('signal', { to: id, dir: 'in', sdp: pc.localDescription });
-}
-socket.on('joined', call);
-socket.on('signal', async d => {
-  // d.dir: സ്വീകരിക്കുന്ന ആളുടെ വശത്ത് ഏത് ലിസ്റ്റ്
-  const map = d.dir === 'in' ? inc : out;
-  if (d.sdp && d.sdp.type === 'offer') {
-    const pc = peer(inc, d.from, 'out');
-    pc.ontrack = e => {
-      const a = pc.audio = el('audio'); a.autoplay = true; a.muted = quiet; a.srcObject = e.streams[0];
-      document.body.append(a); a.play().catch(() => {});
-    };
-    await pc.setRemoteDescription(d.sdp);
-    await pc.setLocalDescription(await pc.createAnswer());
-    socket.emit('signal', { to: d.from, dir: 'out', sdp: pc.localDescription });
-  } else if (map[d.from]) {
-    if (d.sdp) await map[d.from].setRemoteDescription(d.sdp);
-    else await map[d.from].addIceCandidate(d.ice).catch(() => {});
-  }
-});
-function state(change, done) { const u = self(); socket.emit('state', { stage: u.stage, muted: u.muted, hand: u.hand, ...change }, done); }
-function stopMic() { if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; Object.keys(out).forEach(k => drop(out, k)); }
-let busy = false;
-$('join').onclick = async () => {
-  if (mic) { stopMic(); return state({ stage: false, muted: false }); }
-  if (busy) return; busy = true;
-  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch { busy = false; return alert('മൈക്ക് പെർമിഷൻ Allow ചെയ്യൂ'); }
-  state({ stage: true, muted: false, hand: false }, ok => {
-    busy = false;
-    if (!ok) { stopMic(); return alert('Stage നിറഞ്ഞു (8 പേർ)'); }
-    users.forEach(u => call(u.id));
-  });
-};
-$('mute').onclick = () => { if (!mic) return; const m = !self().muted; mic.getAudioTracks()[0].enabled = !m; state({ muted: m }); };
-$('hand').onclick = () => state({ hand: !self().hand });
-$('sound').onclick = () => { quiet = !quiet; $('sound').textContent = quiet ? '🔇' : '🔊'; Object.values(inc).forEach(p => p.audio && (p.audio.muted = quiet)); };
-
-socket.on('users', list => {
-  users = list;
-  Object.keys(inc).forEach(id => { if (!list.some(u => u.id === id && u.stage)) drop(inc, id); });
-  Object.keys(out).forEach(id => { if (!list.some(u => u.id === id)) drop(out, id); });
-  const on = list.filter(u => u.stage);
-  $('online').textContent = `👥 ${list.length}`;
-  $('count').textContent = `${on.length}/8`;
-  $('speakers').textContent = on.length ? '' : 'Stage-ൽ ആരുമില്ല';
-  on.forEach(u => $('speakers').append(el('span', `${u.muted ? '🔇' : '🎤'} ${u.name}`, 'chip' + (u.muted ? '' : ' talk'))));
-  list.filter(u => u.hand && !u.stage).forEach(u => $('speakers').append(el('span', `✋ ${u.name}`, 'chip')));
-  $('join').textContent = self().stage ? 'Stage വിടുക' : 'Stage-ൽ കയറുക';
-  $('mute').hidden = !self().stage;
-  $('mute').textContent = self().muted ? '🔇 Unmute' : '🎤 Mute';
-  $('hand').hidden = !!self().stage;
-});
-
-// ---- സെറ്റിങ്സ്, ആളുകൾ, ഫോട്ടോ ----
-const profile = () => socket.emit('profile', cfg);
-socket.on('connect', () => setTimeout(profile, 300));
-function list(q) {
-  const box = $('ulist'); if (!box) return;
-  box.textContent = '';
-  users.filter(u => u.name.toLowerCase().includes(q.toLowerCase())).forEach(u => {
-    const b = el('button', '', 'user'), t = el('div'), n = el('b', u.name + (u.id === me ? ' (നിങ്ങൾ)' : ''));
-    n.style.color = u.color;
-    t.append(n, el('small', u.status || 'ഓൺലൈൻ'));
-    b.append(el('span', u.av || '🙂'), t);
-    b.onclick = () => {
-      if (u.id === me) return;
-      if (u.pmOff) return alert('ഇദ്ദേഹം സ്വകാര്യ മെസ്സേജ് ഓഫ് ചെയ്തിരിക്കുന്നു');
-      pm = u; note(); $('panel').hidden = true;
-    };
-    box.append(b);
-  });
-}
-socket.on('users', () => { if ($('search')) list($('search').value); });
-function panel(kind) {
-  const p = $('panel');
-  p.hidden = false; p.textContent = '';
-  const top = el('div', '', 'top'), x = el('button', '✕');
-  x.onclick = () => { p.hidden = true; p.textContent = ''; };
-  top.append(el('b', kind === 'users' ? '👥 ഓൺലൈൻ ആളുകൾ' : '⚙️ സെറ്റിങ്സ്'), x); p.append(top);
-  if (kind === 'users') {
-    const s = el('input'), box = el('div'); s.id = 'search'; s.placeholder = 'പേര് തിരയൂ'; box.id = 'ulist';
-    s.oninput = () => list(s.value);
-    p.append(s, box); return list('');
-  }
-  const preview = el('div', 'ഇങ്ങനെയായിരിക്കും നിങ്ങളുടെ മെസ്സേജ്!'); preview.id = 'preview';
-  const apply = () => {
-    save(); profile(); dark(); deco();
-    preview.style.cssText = `color:${cfg.tc};font-weight:${cfg.bold ? 700 : 400};font-family:${cfg.serif ? 'serif' : 'inherit'}`;
-  };
-  const field = (label, input, key) => {
-    const l = el('label', label), check = input.type === 'checkbox';
-    if (check) input.checked = cfg[key]; else input.value = cfg[key] || '';
-    input.onchange = () => { cfg[key] = check ? input.checked : input.value; apply(); };
-    l.append(input); p.append(l);
-  };
-  const toggle = (label, key) => { const i = el('input'); i.type = 'checkbox'; field(label, i, key); };
-  const swatches = (label, key) => {
-    const g = el('div', '', 'sw');
-    '#222222 #e53935 #fb8c00 #f9a825 #7cb342 #14912f #00897b #00acc1 #1e88e5 #3949ab #6a1b9a #8e24aa #d81b60 #b3175b #6d4c41 #607d8b'.split(' ').forEach(c => {
-      const b = el('button'); b.style.background = c; b.setAttribute('aria-label', c);
-      b.onclick = () => { cfg[key] = c; apply(); }; g.append(b);
-    });
-    p.append(el('b', label), g);
-  };
-  const av = el('select');
-  '🙂 😎 🥳 👑 🦁 🐯 🐘 🦋 🌸 🌴 ⚽ 🎵'.split(' ').forEach(v => av.append(el('option', v)));
-  const status = el('input'); status.maxLength = 60; status.placeholder = 'ഉദാ: Happy New Year';
-  field('അവതാർ', av, 'av'); field('സ്റ്റാറ്റസ്', status, 'status');
-  toggle('സ്വകാര്യ മെസ്സേജ് ഓഫ്', 'pmOff'); toggle('ഡാർക്ക് തീം', 'dark');
-  toggle('അലങ്കാരങ്ങൾ മറയ്ക്കുക', 'noDeco'); toggle('നോട്ടിഫിക്കേഷൻ ശബ്ദം', 'bell');
-  p.append(preview);
-  toggle('Bold എഴുത്ത്', 'bold'); toggle('സ്റ്റൈൽ ഫോണ്ട്', 'serif');
-  swatches('എഴുത്തിന്റെ നിറം', 'tc'); swatches('പേരിന്റെ നിറം', 'color');
-  const leave = el('button', '🚪 പുറത്തു കടക്കുക'); leave.onclick = () => location.reload(); p.append(leave);
-  apply();
-}
-const deco = () => $('deco').hidden = !!cfg.noDeco;
-$('menu').onclick = () => panel('settings');
-$('users_b').onclick = $('n_users').onclick = $('n_pm').onclick = () => panel('users');
-const dark = () => document.body.classList.toggle('dark', cfg.dark);
-$('dark').onclick = () => { cfg.dark = !cfg.dark; save(); dark(); };
-deco(); dark();
-$('min').onclick = $('n_stage').onclick = () => $('stage').classList.toggle('min');
-const themes = ['#0d3b52', '#4a1d5f', '#14532d', '#7a1f2b']; let th = 0;
-$('theme').onclick = () => $('stage').style.background = themes[++th % 4];
-$('n_re').onclick = () => location.reload();
-$('n_bell').onclick = () => { cfg.bell = !cfg.bell; save(); $('n_bell').textContent = cfg.bell ? '🔔' : '🔕'; };
-$('n_bell').textContent = cfg.bell ? '🔔' : '🔕';
-$('plus').onclick = () => $('file').click();
-$('file').onchange = async () => {
-  const f = $('file').files[0]; $('file').value = '';
-  if (!f) return;
-  const bmp = await createImageBitmap(f), k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
-  const c = el('canvas'); c.width = bmp.width * k; c.height = bmp.height * k;
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  c.toBlob(img => post({ type: 'img', img }), 'image/jpeg', 0.7);
-};
-</script>
-</body>
-</html>
+<div id="game">
+  <div id="scope"></div><div id="cross"></div>
+  <div class="hud" id="hurt"></div><div class="hud" id="compass"></div><div class="hud" id="stats"></div>
+  <canvas id="mini" width="150" height="150"></canvas>
+  <div class="hud" id="feed"></div><div class="hud" id="team"></div><div class="hud" id="msg"></div>
+  <div class="hud" id="hpw"><div class="bar" id="ar"><i></i></div><div class="bar" id="hp"><i></i></div></div>
+  <div id="slots"><button data-slot="0"></button><button data-slot="1"></button></div>
+  <button id="exit">Exit</button>
+  <button id="loot" class="y"></button>
+  <button id="jumpPlane" class="y">JUMP</button>
+  <div class="touch">
+    <div id="stick"><div id="knob"></div></div>
+    <button class="tb" id="bFire" style="right:90px;bottom:84px;width:calc(76px*var(--s,1));height:calc(76px*var(--s,1));background:#b33a">FIRE</button>
+    <button class="tb" id="bFire2" style="left:16px;top:42%">FIRE</button>
+    <button class="tb" id="bAim" style="right:14px;bottom:144px">SCOPE</button>
+    <button class="tb" id="bJump" style="right:14px;bottom:76px">JUMP</button>
+    <button class="tb" id="bCrouch" style="right:82px;bottom:8px">CROUCH</button>
+    <button class="tb" id="bProne" style="right:14px;bottom:8px">PRONE</button>
+    <button class="tb" id="bReload" style="right:180px;bottom:38px">RELOAD</button>
+    <button class="tb" id="bHeal" style="left:calc(50% - 180px);bottom:30px">HEAL</button>
+  </div>
+</div>
+<div id="rotate">Turn your phone sideways ↻</div>
+<script type="module" src="/client.js"></script>
+</body></html>
